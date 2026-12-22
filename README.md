@@ -1,4 +1,4 @@
-# ⚽ Todos os Jogos
+# ⚽ Meus Jogos
 
 Todos os jogos do São Paulo Futebol Clube desde 1930 e de outros times que você criar (Santos, Cruzeiro…), feito em HTML, CSS e JavaScript puro, sem frameworks.
 Projeto de estudo.
@@ -46,7 +46,7 @@ O botão **📲 Instalar app** (canto de cima) instala o site como app.
 No Android (Chrome) abre a janela de instalação; no iPhone (Safari) mostra o passo a passo
 (Compartilhar → Adicionar à Tela de Início). Depois de instalado o botão some.
 O app abre em tela cheia e mostra os últimos jogos carregados mesmo sem internet.
-Ao publicar uma versão nova, troque também o nome do cache em `sw.js` (`jogos-spfc-v1.2`).
+Ao publicar uma versão nova, troque também o nome do cache em `sw.js` (`meus-jogos-v1.6`).
 
 ## Nuvem (Supabase) – para editar pelo celular e pelo computador
 
@@ -57,7 +57,7 @@ Pode usar o **mesmo projeto da estante**: a tabela dos jogos é outra (`jogos_sp
 2. **Authentication → Sign In / Providers** → desligue **Allow new users to sign up** → **Save**.
    Assim ninguém além de você consegue criar conta e pedir link de login.
 3. **Authentication → URL Configuration → Redirect URLs** → **Add URL** →
-   `https://rodrigobortolo.github.io/jogos-spfc/`. Não mexa no *Site URL* (é o da estante).
+   `https://rodrigobortolo.github.io/meus-jogos/`. Não mexa no *Site URL* (é o da estante).
 4. Em `js/config.js`, preencha `url` e `chave` (os mesmos do `js/00-config.js` da estante). **Não coloque e-mail
    nesse arquivo**: ele é público.
 5. Suba os arquivos para o GitHub, abra o site e entre com e-mail e senha (a mesma da Minha Estante). Depois crie o PIN.

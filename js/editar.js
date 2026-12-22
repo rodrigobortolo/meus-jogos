@@ -274,7 +274,7 @@ $('exportar').addEventListener('click', async () => {
 // ---------- JSON: cópia de segurança completa ----------
 const hojeISO = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`; };
 $('exportar-json').addEventListener('click', () => {
-  const dados = {site: 'jogos-spfc', time: Times.nome, versao: VERSAO.numero, exportadoEm: new Date().toISOString(), total: Banco.lista.length, jogos: Banco.lista};
+  const dados = {site: 'meus-jogos', time: Times.nome, versao: VERSAO.numero, exportadoEm: new Date().toISOString(), total: Banco.lista.length, jogos: Banco.lista};
   const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 1)], {type: 'application/json'}));
   const a = Object.assign(document.createElement('a'), {href: url, download: `jogos-${arquivoTime()}-${hojeISO()}.json`});
   document.body.appendChild(a); a.click(); a.remove();

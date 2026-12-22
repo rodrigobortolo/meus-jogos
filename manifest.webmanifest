@@ -1,6 +1,6 @@
 {
-  "name": "Todos os Jogos",
-  "short_name": "Jogos SPFC",
+  "name": "Meus Jogos",
+  "short_name": "Meus Jogos",
   "description": "Todos os jogos dos seus times: placares, gols, técnicos e estatísticas.",
   "start_url": "./",
   "scope": "./",

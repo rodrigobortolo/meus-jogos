@@ -18,7 +18,7 @@ botao.hidden = instalado();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; botao.hidden = false; });
 addEventListener('appinstalled', () => {
   pedido = null; botao.hidden = true;
-  if (window.Editar && Editar.toast) Editar.toast('App instalado! Procure "Jogos SPFC" na tela inicial.');
+  if (window.Editar && Editar.toast) Editar.toast('App instalado! Procure "Meus Jogos" na tela inicial.');
 });
 
 botao.addEventListener('click', async () => {
