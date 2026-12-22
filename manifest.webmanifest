@@ -1,12 +1,12 @@
 {
-  "name": "Jogos do São Paulo",
+  "name": "Todos os Jogos",
   "short_name": "Jogos SPFC",
-  "description": "Todos os jogos do São Paulo: placares, gols, técnicos e estatísticas.",
+  "description": "Todos os jogos dos seus times: placares, gols, técnicos e estatísticas.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#111111",
+  "background_color": "#0794f6",
   "theme_color": "#111111",
   "lang": "pt-BR",
   "icons": [

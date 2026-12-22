@@ -124,7 +124,7 @@ function temEscudo(nome){
 async function verEscudos(){
   const cont = {};
   for (const j of Banco.lista) cont[j.a] = (cont[j.a] || 0) + 1;
-  const times = ['São Paulo', ...Object.keys(cont).sort((a, b) => cont[b] - cont[a])];
+  const times = [Times.nome, ...Object.keys(cont).sort((a, b) => cont[b] - cont[a])];
   const faltam = [];
   for (let i = 0; i < times.length; i += 6) {
     $('ar-escudos').innerHTML = `<p>Verificando… ${i} de ${times.length} times</p>`;

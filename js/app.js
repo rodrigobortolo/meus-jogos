@@ -58,7 +58,7 @@ function time(nome){
   const cands = [...new Set([arquivo(nome), arquivo(curto), arquivo(curto).replace(/-/g,'')])];
   return cacheTimes[nome] = {nome, curto, uf, band, sigla, c1:cor[0], c2:cor[1], arq:cands[0], cands};
 }
-const SP = time('São Paulo');
+let SP = time('São Paulo');      // o time aberto (js/times.js); o nome da variável vem de quando era só o São Paulo
 
 // "Calleri (2)" -> {nome:"Calleri", qtd:2} ; "Matheuzinho ©" -> gol contra
 // Gol contra pode ser escrito "Fulano ©", "Fulano (GC)" ou "Fulano (c)"
@@ -190,7 +190,7 @@ function listaGols(gols, total, lado){
 // Disputa de pênaltis: bolinhas ✓/✗, série a série com o placar andando, e aproveitamento
 function disputa(j, A, B, ba, bb, pa, pb){
   if (!ba.length && !bb.length) return '';
-  const nome = t => esc(t === SP ? 'São Paulo' : t.curto);
+  const nome = t => esc(t.curto);
   const bolas = l => l.map(b => `<i class="${b.ok ? 'ok' : 'erro'}" title="${esc(b.n)}: ${b.ok ? 'convertido' : 'perdido'}">${b.ok ? '✓' : '✗'}</i>`).join('');
   let a = 0, b = 0;
   const linhas = Array.from({length: Math.max(ba.length, bb.length)}, (_, i) => {
@@ -246,7 +246,7 @@ function cartao(j){
 
 // Revisão da temporada (dados/revisao.js): compara os jogos cadastrados com a RSSSF
 function conferir(ano){
-  const r = window.REVISAO?.[ano]; if (!r) return null;
+  const r = Times.ehPrimeiro && window.REVISAO?.[ano]; if (!r) return null;      // a revisão é só do São Paulo
   const c = campanha(porAno[ano] || []);
   const site = [c.J, c.V, c.E, c.D, c.GP, c.GC];
   return {site, rsssf: r.rsssf, ok: !!r.rsssf && site.every((n, i) => n === r.rsssf[i]), notas: r.notas || []};
@@ -401,7 +401,7 @@ function desenhar(){
     : `Temporada ${est.ano} · ${vis.length} jogo${vis.length === 1 ? '' : 's'}${est.comp ? ' · ' + est.comp : ''}`;
   $('resumo').innerHTML = [[c.J,'jogos'],[c.V,'vitórias'],[c.E,'empates'],[c.D,'derrotas'],[`${c.GP.toLocaleString('pt-BR')}–${c.GC.toLocaleString('pt-BR')}`,'gols'],[c.ap + '%','aproveitamento']]
     .map(([n,l]) => `<div><span class="num">${typeof n === 'number' ? n.toLocaleString('pt-BR') : n}</span><small>${l}</small></div>`).join('');
-  const cor = {V:'var(--v)',E:'#8b8580',D:'var(--red)',S:'#444'};
+  const cor = {V:'var(--v)',E:'#8b8580',D:'var(--red)',S:'#777'};
   $('forma').classList.toggle('todos-anos', tudo);
   $('forma').innerHTML = tudo ? resumoAnos(vis) : vis.map(j => `<a href="#jogos" data-id="${esc(j.dom)}" style="background:${cor[j.res]}" title="${dataBR(j.d)} · ${esc(j.adv.curto)} ${j.res === 'S' ? '(sem placar)' : j.gp + '–' + j.gc}"></a>`).join('');
 
@@ -431,15 +431,15 @@ function desenharVazio(){
   for (const el of document.querySelectorAll('.so-jogos, .so-stats')) el.hidden = true;
   $('comp').hidden = true;
   $('novo').hidden = !Banco.podeEditar();
-  $('lista').innerHTML = `<div class="vazio-lista"><p>Comece cadastrando o primeiro jogo.</p>${Banco.podeEditar()
+  $('lista').innerHTML = `<div class="vazio-lista"><p>Comece cadastrando o primeiro jogo ${esc(Times.doTime)}, ou importe uma planilha no fim da página.</p>${Banco.podeEditar()
     ? '<button class="bt novo" data-novo>＋ Adicionar o primeiro jogo</button>'
-    : '<p>Entre com a sua conta (no fim da página) para adicionar jogos.</p>'}</div>`;
+    : ''}</div>`;
   window.Editar?.atualizarRodape();
 }
 
 function rota(){
   const h = location.hash.slice(1);
-  est.visao = VISOES.includes(h) ? h : 'jogos';
+  est.visao = VISOES.includes(h) && (h !== 'conferencia' || Times.ehPrimeiro) ? h : 'jogos';
   rankTodos = false;
   desenhar();
   const topo = $('lista').getBoundingClientRect().top + scrollY - 140;
@@ -496,7 +496,12 @@ $('forma').addEventListener('click', e => {
 window.App = {
   desenhar,
   // Recarrega a lista vinda do banco e redesenha, mantendo a temporada escolhida
-  recarregar() { preparar(Banco.lista); desenhar(); },
+  recarregar() {
+    SP = time(Times.nome);
+    Times.aplicar();
+    if (est.visao === 'conferencia' && !Times.ehPrimeiro) est.visao = 'jogos';
+    preparar(Banco.lista); desenhar();
+  },
   // Nome do arquivo do escudo de um time (sem extensão), ex.: "Guarani-SP" -> "guarani-sp"
   arquivoEscudo: nome => time(nome).arq,
   arquivosEscudo: nome => time(nome).cands,

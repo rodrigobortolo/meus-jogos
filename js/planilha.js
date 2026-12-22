@@ -21,6 +21,11 @@ const APELIDOS = {
 // Times que têm o mesmo nome de outro, mas são clubes diferentes: nunca juntar
 const NAO_JUNTAR = ['Palestra Itália-PR', 'Sport-MG'];
 
+// O time dono dos jogos: é o título da coluna do placar ("São Paulo", "Santos"…). O site troca ao mudar de time.
+let TIME = 'São Paulo';
+const definirTime = nome => { TIME = nome; };
+const semSigla = n => n.replace(/-[A-Z]{2,3}$/, '');
+
 const txt = v => (v == null ? '' : String(v)).replace(/ /g, ' ').trim();
 // Minutos do gol escritos depois do nome: "Calleri (2) 10' 55'" -> ["Calleri (2)", "10', 55'"]
 // Aceita acréscimos (45+2') e a marca de pênalti (pên.).
@@ -78,12 +83,13 @@ function lerAba(linhas) {
   const ih = linhas.findIndex(r => r && r.some(c => txt(c).toLowerCase() === 'data'));
   if (ih < 0) return [];
   const cab = linhas[ih].map(c => semAcento(txt(c)));
+  const ehTime = c => [TIME, semSigla(TIME)].some(n => semAcento(n) === semAcento(txt(c)));
   const col = nome => cab.indexOf(nome);
-  const cData = col('data'), cComp = col('competicao'), cSP = col('sao paulo'), cAdv = col('adversario');
+  const cData = col('data'), cComp = col('competicao'), cSP = cab.findIndex(ehTime), cAdv = col('adversario');
   const cGols = col('gols'), cTec = col('tecnico'), cGoleiro = col('goleiro'), cSofr = col('gols sofridos');
   if (cData < 0 || cSP < 0 || cAdv < 0) return [];
   const cEst = col('estadio'), cCid = col('cidade'), cUF = col('uf'), cPais = col('pais');
-  const cObs = col('observacoes'), cBp = col('penaltis sp'), cBa = col('penaltis adversario');
+  const cObs = col('observacoes'), cBp = cab.findIndex(c => c === 'penaltis sp' || c === 'penaltis ' + semAcento(semSigla(TIME))), cBa = col('penaltis adversario');
 
   // Onde terminam os gols do São Paulo e começam os sofridos
   const fimTitulos = cab.map((c, i) => c && i > cGols ? i : null).filter(i => i !== null);
@@ -98,7 +104,7 @@ function lerAba(linhas) {
     if (!r) continue;
     const d = dataISO(r[cData]); if (!d) continue;
     // O título "São Paulo" às vezes fica uma coluna antes do nome (células mescladas): procura o nome na linha
-    const sp = semAcento(txt(r[cSP])) === 'sao paulo' ? cSP : semAcento(txt(r[cSP + 1])) === 'sao paulo' ? cSP + 1 : cSP;
+    const sp = ehTime(r[cSP]) ? cSP : ehTime(r[cSP + 1]) ? cSP + 1 : cSP;
     const pp = placar(r[sp + 1]), pc = placar(r[sp + 3]);
     // Local: com títulos (Estádio, Cidade, UF, País) ou sem título entre a competição e o mando
     let estadio = '', cidade = '';
@@ -197,9 +203,9 @@ function lerPasta(XLSX, wb) {
 const MAX_GOLS = 8;
 function paraLinhas(jogos) {
   const vazio = n => Array(n).fill('');
-  const cab = ['Data', 'Competição', 'Estádio', 'Cidade', '', 'São Paulo', 'Placar', '', '', 'Adversário',
+  const cab = ['Data', 'Competição', 'Estádio', 'Cidade', '', TIME, 'Placar', '', '', 'Adversário',
     'Gols', ...vazio(MAX_GOLS - 1), 'Técnico', 'Gols sofridos', ...vazio(MAX_GOLS - 1), 'Goleiro',
-    'Observações', 'Pênaltis SP', 'Pênaltis adversário'];
+    'Observações', TIME === 'São Paulo' ? 'Pênaltis SP' : 'Pênaltis ' + semSigla(TIME), 'Pênaltis adversário'];
   const gols = (l, mins) => {
     l = l.map((x, i) => juntarMinutos(x, (mins || [])[i]));
     return [...l.slice(0, MAX_GOLS - 1), l.slice(MAX_GOLS - 1).join(', '), ...vazio(MAX_GOLS)].slice(0, MAX_GOLS);
@@ -207,7 +213,7 @@ function paraLinhas(jogos) {
   const linhas = jogos.map(j => {
     const [a, m, d] = j.d.split('-');
     // Data como número de série do Excel (dias desde 30/12/1899), sem confusão de fuso horário
-    return [(Date.UTC(+a, m - 1, +d) - Date.UTC(1899, 11, 30)) / 864e5, j.c, j.e, j.l, j.m, 'São Paulo',
+    return [(Date.UTC(+a, m - 1, +d) - Date.UTC(1899, 11, 30)) / 864e5, j.c, j.e, j.l, j.m, TIME,
       j.gp === null ? '' : j.pp !== null ? `${j.gp}(${j.pp})` : j.gp, 'x',
       j.gc === null ? '' : j.pc !== null ? `(${j.pc})${j.gc}` : j.gc,
       j.a, ...gols(j.g, j.gt), j.t, ...gols(j.s, j.st), j.k, j.o || '', escreverBatedores(j.bp), escreverBatedores(j.ba)];
@@ -226,6 +232,6 @@ function pastaExcel(XLSX, jogos) {
   return wb;
 }
 
-const api = {lerAba, lerPasta, juntar, paraLinhas, pastaExcel, separarMinutos, juntarMinutos, lerBatedores, escreverBatedores, APELIDOS, NAO_JUNTAR};
+const api = {definirTime, lerAba, lerPasta, juntar, paraLinhas, pastaExcel, separarMinutos, juntarMinutos, lerBatedores, escreverBatedores, APELIDOS, NAO_JUNTAR};
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Planilha = api;
 })(this);

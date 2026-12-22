@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogos do São Paulo</title>
-<meta name="claude:search" content="Todos os jogos do São Paulo Futebol Clube desde 1930, lidos de uma planilha. Escolha a temporada por década e ano; cada jogo aparece como um placar com escudos e, ao clicar, abre os autores dos gols, técnico e local. Busca em toda a história, filtros por competição, mando e resultado, e abas de artilheiros e técnicos por temporada ou de todos os tempos.">
+<meta name="claude:search" content="Todos os jogos dos seus times (São Paulo desde 1930, Santos, Cruzeiro…), só para quem entra com a conta. Escolha a temporada por década e ano; cada jogo aparece como um placar com escudos e, ao clicar, abre os autores dos gols, técnico e local. Busca em toda a história, filtros por competição, mando e resultado, e abas de artilheiros e técnicos por temporada ou de todos os tempos.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111111">
 <link rel="icon" type="image/png" href="icones/favicon.png">
@@ -16,21 +16,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f2f0,#111);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#151515,#f1efed);--mut:light-dark(#6b6662,#a39d98);--line:light-dark(#e4e0dc,#2c2c2c);--soft:light-dark(#f0ece8,#2a2a2a);--red:#d7141a;--v:#1f9d55;--e:#8b8580;--d:#d7141a;--blue:light-dark(#1d4fb8,#8fb0ff)}
+:root{color-scheme:light dark;--time:#d7141a;--time-txt:#fff;--topo:#111;--listra1:#d7141a;--listra2:#fff;--bg:light-dark(#f4f2f0,#111);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#151515,#f1efed);--mut:light-dark(#6b6662,#a39d98);--line:light-dark(#e4e0dc,#2c2c2c);--soft:light-dark(#f0ece8,#2a2a2a);--red:#d7141a;--v:#1f9d55;--e:#8b8580;--d:#d7141a;--blue:light-dark(#1d4fb8,#8fb0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
 button,select,input{font:inherit;font-size:16px;color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+:focus-visible{outline:3px solid var(--time);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:#111;color:#fff;border-bottom:6px solid var(--red);position:relative;overflow:hidden}
-header::after{content:"";position:absolute;inset:0 0 0 auto;width:38%;background:linear-gradient(115deg,transparent 0 30%,var(--red) 30% 52%,#fff 52% 60%,transparent 60%);opacity:.9;pointer-events:none}
+header{background:var(--topo);color:#fff;border-bottom:6px solid var(--listra1);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:0 0 0 auto;width:38%;background:linear-gradient(115deg,transparent 0 30%,var(--listra1) 30% 52%,var(--listra2) 52% 60%,transparent 60%);opacity:.9;pointer-events:none}
 .topo{max-width:960px;margin:auto;padding:26px 16px 20px;position:relative;z-index:1}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800}
 .sub{color:#c9c4bf;margin:4px 0 16px}
@@ -52,16 +52,26 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800}
 header:has(.forma.todos-anos .mais-anos[aria-expanded=true])::after{opacity:.2}
 .ano-res .rev{margin-left:5px;font-size:11px}.ano-res .rev.ok{color:#7ddc9f}.ano-res .rev.dif{color:#ffcf5a}
 .ano-res.mais-anos{background:#fff;color:#111;border-color:#fff;font-weight:700}
-.instalar{position:absolute;top:14px;right:16px;z-index:2;height:36px;padding:0 14px;border:1px solid #fff6;border-radius:999px;background:#111c;color:#fff;font-weight:600;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
-.instalar:hover{background:var(--red);border-color:var(--red)}
+.topo-acoes{position:absolute;top:14px;right:16px;z-index:2;display:flex;gap:6px}
+.instalar{height:36px;padding:0 14px;border:1px solid #fff6;border-radius:999px;background:#111c;color:#fff;font-weight:600;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
+.instalar:hover{background:#000;border-color:#fff}
+.titulo{display:flex;align-items:center;gap:12px}
+.titulo .esc{width:46px;height:50px;font-size:14px}
+.versao-topo{font-size:13px;color:#c9c4bf;margin-left:6px}
+.time-bt{height:32px;margin:8px 0 2px;padding:0 14px;border:1px solid #fff6;border-radius:999px;background:#fff2;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.time-bt:hover{background:#fff4}
 .instalar[hidden]{display:none}
-@media(max-width:600px){.instalar{top:10px;right:10px;height:32px;padding:0 10px;font-size:13px}header:has(.instalar:not([hidden])) .topo{padding-top:44px}}
+@media(max-width:600px){.topo-acoes{top:10px;right:10px}.instalar{height:32px;padding:0 10px;font-size:13px}.topo{padding-top:48px}.titulo{gap:9px}.titulo h1{font-size:clamp(24px,8vw,34px)}.titulo .esc{width:34px;height:38px}}
 @media(max-width:600px){header::after{width:30%;opacity:.5}.forma{max-width:100%;gap:3px;min-height:57px}.forma a{width:12px;height:12px;border-radius:2px}.ano-res .ved{display:none}.forma:not(.todos-anos){gap:1px;min-height:0}}
 </style>
 <header>
-  <button class="instalar" id="instalar" type="button" hidden title="Instalar o site como app no celular ou no computador">📲 Instalar app</button>
+  <div class="topo-acoes">
+    <button class="instalar" id="instalar" type="button" hidden title="Instalar o site como app no celular ou no computador">📲 Instalar app</button>
+    <button class="instalar" id="sair-topo" type="button" hidden title="Sair da conta, travar ou trocar o PIN">Sair</button>
+  </div>
   <div class="topo">
-    <h1>Jogos do São Paulo</h1>
+    <div class="titulo"><span id="escudo-topo" aria-hidden="true"></span><h1 id="titulo">Jogos do São Paulo</h1></div>
+    <button type="button" class="time-bt" id="time-bt" title="Trocar de time ou criar outro">⚽ <span id="time-nome">São Paulo</span> ▾</button> <small class="versao-topo" id="versao-topo" title="Versão do site"></small>
     <p class="sub" id="sub">Carregando os jogos…</p>
     <div class="resumo" id="resumo"></div>
     <nav class="forma" id="forma" aria-label="Sequência de resultados"></nav>
@@ -79,8 +89,8 @@ header:has(.forma.todos-anos .mais-anos[aria-expanded=true])::after{opacity:.2}
 .decadas button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .anos{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
 .anos button{height:38px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600}
-.anos button:hover:not(:disabled){border-color:var(--red)}
-.anos button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.anos button:hover:not(:disabled){border-color:var(--time)}
+.anos button[aria-pressed=true]{background:var(--time);border-color:var(--time);color:var(--time-txt)}
 .anos button.total{font-family:"Barlow Condensed",sans-serif;font-size:17px;letter-spacing:.3px}
 .anos button.total[aria-pressed=false]{background:var(--card);border-style:dashed}
 .anos button:disabled{opacity:.35;cursor:default;text-decoration:line-through}
@@ -100,7 +110,7 @@ header:has(.forma.todos-anos .mais-anos[aria-expanded=true])::after{opacity:.2}
 .abas .novo{flex:none;height:38px;margin-bottom:3px}
 .abas a{flex:none;padding:10px 14px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
 .abas a:hover{color:var(--ink)}
-.abas a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
+.abas a[aria-current=page]{color:var(--ink);border-bottom-color:var(--time)}
 .filtros{max-width:960px;margin:auto;padding:8px 16px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .filtros input,.filtros select{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
 .filtros input{flex:1 1 150px}
@@ -110,9 +120,9 @@ header:has(.forma.todos-anos .mais-anos[aria-expanded=true])::after{opacity:.2}
 .seg button{border:0;background:none;padding:0 11px;height:40px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .bt{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;cursor:pointer;white-space:nowrap}
-.bt:hover,.seg button:hover{border-color:var(--red)}
-.bt.novo,.bt.forte{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
-.bt.novo:hover,.bt.forte:hover{background:#b30f14}
+.bt:hover,.seg button:hover{border-color:var(--time)}
+.bt.novo,.bt.forte{background:var(--time);border-color:var(--time);color:var(--time-txt);font-weight:600}
+.bt.novo:hover,.bt.forte:hover{filter:brightness(.88)}
 [hidden]{display:none!important}
 @media(max-width:600px){.barra{position:static}.filtros input{flex-basis:100%}.filtros select{flex:1;max-width:none}.abas{gap:0}.abas a{padding:10px 9px}.abas .novo{padding:0 10px}.so-largo{display:none}}
 </style>
@@ -142,8 +152,8 @@ header:has(.forma.todos-anos .mais-anos[aria-expanded=true])::after{opacity:.2}
 main{max-width:960px;margin:auto;padding:8px 16px 40px}
 .mes>h2{margin:22px 0 6px;display:block}
 .mes-bt{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-radius:6px}
-.mes-bt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.mes-bt:hover .seta-mes{color:var(--red)}
+.mes-bt:focus-visible{outline:3px solid var(--time);outline-offset:2px}
+.mes-bt:hover .seta-mes{color:var(--time)}
 .seta-mes{display:inline-block;width:20px;vertical-align:.15em;font-size:14px;color:var(--mut);transition:transform .2s}
 .mes-bt small{font-family:Barlow,sans-serif;font-size:14px;color:var(--mut);font-weight:500}
 .mes.fechado .seta-mes{transform:rotate(-90deg)}
@@ -222,7 +232,7 @@ details[open]>summary{padding-bottom:4px}
 .extra>*+*::before{content:"·";margin:0 8px;color:var(--mut)}
 .extra b{color:var(--ink);font-weight:600}
 .bt-ed{border:0;background:none;color:var(--mut);padding:0 4px;min-height:32px;cursor:pointer;font-size:13px}
-.bt-ed:hover{color:var(--red);text-decoration:underline}
+.bt-ed:hover{color:var(--time);text-decoration:underline}
 .vazio-lista{color:var(--mut);text-align:center;padding:40px 0}
 .vazio-lista .bt{margin-top:4px}
 .mais{display:block;margin:16px auto}
@@ -253,7 +263,7 @@ details[open]>summary{padding-bottom:4px}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:10px 2px}
 .legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
 .tecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
-.tec{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:10px;padding:14px}
+.tec{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--time);border-radius:10px;padding:14px}
 .tec h3{margin:0;font-size:24px;line-height:1.1}
 .tec .per{color:var(--mut);font-size:14px}
 .tec .ap{font:800 40px/1 "Barlow Condensed",sans-serif;margin:10px 0 2px}
@@ -310,8 +320,7 @@ footer .acoes label{display:inline-flex;align-items:center}
   <h2>Dados</h2>
   <p id="estado-nuvem">Carregando…</p>
   <div class="acoes">
-    <button class="bt" id="entrar" hidden>☁️ Entrar</button>
-    <button class="bt" id="sair" hidden>Sair</button>
+    <button class="bt" id="sair" hidden>Sair, PIN e senha</button>
     <button class="bt" id="exportar">⬇️ Exportar para Excel</button>
     <button class="bt" id="exportar-json">⬇️ Exportar JSON</button>
     <label class="bt" id="importar">📂 Importar planilhas ou JSON<input id="arq" type="file" accept=".xlsx,.xls,.json" multiple hidden></label>
@@ -391,18 +400,18 @@ dialog label.bt{display:inline-flex;color:var(--ink)}
     </div>
     <div>
       <div class="placar-ed" aria-label="Placar">
-        <span>São Paulo</span><input id="f-gp" type="number" min="0" inputmode="numeric" aria-label="Gols do São Paulo"><span>x</span><input id="f-gc" type="number" min="0" inputmode="numeric" aria-label="Gols do adversário"><span id="f-adv-nome">Adversário</span>
+        <span data-time-nome>São Paulo</span><input id="f-gp" type="number" min="0" inputmode="numeric" aria-label="Gols do seu time"><span>x</span><input id="f-gc" type="number" min="0" inputmode="numeric" aria-label="Gols do adversário"><span id="f-adv-nome">Adversário</span>
       </div>
       <details class="pen" id="f-pen"><summary>Decidido nos pênaltis</summary>
-        <div class="placar-ed"><span>São Paulo</span><input id="f-pp" type="number" min="0" inputmode="numeric" aria-label="Pênaltis do São Paulo"><span>x</span><input id="f-pc" type="number" min="0" inputmode="numeric" aria-label="Pênaltis do adversário"><span id="f-adv-nome2">Adversário</span></div>
+        <div class="placar-ed"><span data-time-nome>São Paulo</span><input id="f-pp" type="number" min="0" inputmode="numeric" aria-label="Pênaltis do seu time"><span>x</span><input id="f-pc" type="number" min="0" inputmode="numeric" aria-label="Pênaltis do adversário"><span id="f-adv-nome2">Adversário</span></div>
         <div class="batedores">
-          <div><b>Batedores do São Paulo</b><span class="dica">na ordem das cobranças · clique em ✓/✗ para marcar se converteu</span><div id="f-bp" class="bat-lista"></div><button type="button" class="bt pequeno" data-bat="f-bp">+ batedor</button></div>
+          <div><b>Batedores <span data-time-do>do São Paulo</span></b><span class="dica">na ordem das cobranças · clique em ✓/✗ para marcar se converteu</span><div id="f-bp" class="bat-lista"></div><button type="button" class="bt pequeno" data-bat="f-bp">+ batedor</button></div>
           <div><b>Batedores do <span id="f-adv-nome3">adversário</span></b><span class="dica">na ordem das cobranças</span><div id="f-ba" class="bat-lista"></div><button type="button" class="bt pequeno" data-bat="f-ba">+ batedor</button></div>
         </div>
       </details>
     </div>
     <div class="campos">
-      <label>Gols do São Paulo <span class="dica">um por linha · tempo depois do nome: “Calleri 10' 55'” = 2 gols · “Luciano 45+2'” · “Fulano (GC)” = gol contra</span><textarea id="f-gols"></textarea></label>
+      <label><span>Gols <span data-time-do>do São Paulo</span></span> <span class="dica">um por linha · tempo depois do nome: “Calleri 10' 55'” = 2 gols · “Luciano 45+2'” · “Fulano (GC)” = gol contra</span><textarea id="f-gols"></textarea></label>
       <label>Gols do adversário <span class="dica">um por linha, com o tempo se souber: “Fulano 30'”</span><textarea id="f-sofr"></textarea></label>
       <label>Técnico<input id="f-tec" list="dl-tecnicos" autocomplete="off"></label>
       <label>Goleiro<input id="f-gol" list="dl-goleiros" autocomplete="off"></label>
@@ -443,15 +452,6 @@ dialog label.bt{display:inline-flex;color:var(--ink)}
     <div style="display:flex;justify-content:flex-end"><button class="bt" value="ok">Entendi</button></div>
   </form>
 </dialog>
-<dialog id="dlg-entrar">
-  <form id="form-entrar" method="dialog" novalidate>
-    <h2>Entrar</h2>
-    <p style="margin:0;color:var(--mut)">Você recebe um link no e-mail. Abra o link neste mesmo aparelho.</p>
-    <label>E-mail<input id="e-email" type="email" autocomplete="email" required></label>
-    <p class="erro" id="e-erro" role="alert"></p>
-    <div class="botoes"><button type="button" class="bt" id="e-cancelar">Cancelar</button><button type="submit" class="bt forte">Enviar link</button></div>
-  </form>
-</dialog>
 
 <style>
 #dlg-arrumar{width:min(820px,calc(100% - 24px))}
@@ -483,21 +483,49 @@ dialog label.bt{display:inline-flex;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;background:#151515;color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0005;max-width:calc(100% - 24px)}
 #toast button{background:none;border:1px solid #fff6;color:#fff;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer;font-weight:600}
 </style>
+<style>
+#dlg-times{width:min(460px,calc(100% - 24px))}
+#tm-corpo{padding:18px;display:grid;gap:12px}
+#tm-corpo form{padding:0}#tm-corpo p{margin:0}
+.tm-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tm-lista li{display:flex;gap:6px;align-items:center}
+.tm-abrir{flex:1;display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;text-align:left}
+.tm-abrir:hover,.tm-abrir[aria-current=true]{border-color:var(--time)}
+.tm-abrir[aria-current=true]{box-shadow:inset 0 0 0 1px var(--time)}
+.tm-abrir b{flex:1}
+@media(max-width:480px){.tm-cor{display:none}}
+.tm-cor{width:44px;height:16px;border-radius:4px;border:1px solid var(--line)}
+.tm-cores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tm-cores input{padding:3px;cursor:pointer;width:100%}
+</style>
+<dialog id="dlg-times" aria-label="Times"><div id="tm-corpo"></div></dialog>
+
 <div id="toast" role="status" hidden><span id="toast-txt"></span><button id="toast-desfazer">Desfazer</button></div>
 <div id="listas" hidden></div>
 
 <!-- O ?v= é a versão do site (js/versao.js): ao mudar, o navegador baixa os arquivos novos -->
-<script src="dados/jogos.js?v=1.4"></script>
-<script src="dados/revisao.js?v=1.4"></script>
-<script src="js/versao.js?v=1.4"></script>
-<script src="js/config.js?v=1.4"></script>
-<script src="js/planilha.js?v=1.4"></script>
-<script src="js/banco.js?v=1.4"></script>
-<script src="js/app.js?v=1.4"></script>
-<script src="js/estatisticas.js?v=1.4"></script>
-<script src="js/conferencia.js?v=1.4"></script>
-<script src="js/editar.js?v=1.4"></script>
-<script src="js/arrumar.js?v=1.4"></script>
-<script src="js/instalar.js?v=1.4"></script>
+<script src="dados/jogos.js?v=1.5"></script>
+<script src="dados/revisao.js?v=1.5"></script>
+<script src="js/versao.js?v=1.5"></script>
+<script src="js/config.js?v=1.5"></script>
+<script src="js/acesso.js?v=1.5"></script>
+<script>
+Acesso.iniciar({
+  nome: 'Todos os Jogos',
+  frase: 'Os jogos dos seus times',
+  logo: '<img src="icones/icone-192.png" alt="">',
+  url: window.NUVEM?.url,
+  avisar: t => Editar.toast(t)
+});
+</script>
+<script src="js/planilha.js?v=1.5"></script>
+<script src="js/banco.js?v=1.5"></script>
+<script src="js/app.js?v=1.5"></script>
+<script src="js/times.js?v=1.5"></script>
+<script src="js/estatisticas.js?v=1.5"></script>
+<script src="js/conferencia.js?v=1.5"></script>
+<script src="js/editar.js?v=1.5"></script>
+<script src="js/arrumar.js?v=1.5"></script>
+<script src="js/instalar.js?v=1.5"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ function toast(texto, acaoDesfazer){
   $('toast-txt').textContent = texto;
   $('toast-desfazer').hidden = !acaoDesfazer;
   // Com uma janela aberta (ex.: Arrumar dados), o aviso vai para dentro dela, senão ficaria por baixo
-  (document.querySelector('dialog[open]') || document.body).appendChild($('toast'));
+  (document.querySelector('dialog[open]:not(#acesso)') || document.body).appendChild($('toast'));
   $('toast').hidden = false;
   clearTimeout(tempoToast);
   tempoToast = setTimeout(() => { $('toast').hidden = true; desfazer = null; }, 8000);
@@ -193,7 +193,7 @@ function lerForm(){
     // Placar dos pênaltis em branco: conta pelos batedores
     if (j.pp === null && j.pc === null && (bp.length || ba.length)) { j.pp = bp.filter(b => b.ok).length; j.pc = ba.filter(b => b.ok).length; }
     const conv = l => l.filter(b => b.ok).length;
-    if (bp.length && j.pp !== null && conv(bp) > j.pp) throw new Error(`Os batedores do São Paulo têm ${conv(bp)} cobranças convertidas, mas o placar dos pênaltis diz ${j.pp}.`);
+    if (bp.length && j.pp !== null && conv(bp) > j.pp) throw new Error(`Os batedores ${Times.doTime} têm ${conv(bp)} cobranças convertidas, mas o placar dos pênaltis diz ${j.pp}.`);
     if (ba.length && j.pc !== null && conv(ba) > j.pc) throw new Error(`Os batedores do adversário têm ${conv(ba)} cobranças convertidas, mas o placar dos pênaltis diz ${j.pc}.`);
   }
   // Escudo só deste jogo: continua com ele, a não ser que tenha sido trocado ou tirado
@@ -205,7 +205,7 @@ function lerForm(){
   if ((j.pp === null) !== (j.pc === null)) throw new Error('Preencha os dois lados dos pênaltis (ou feche “Decidido nos pênaltis”).');
   const repetido = Banco.lista.find(x => x.d === j.d && x.a.toLowerCase() === j.a.toLowerCase() && x.id !== editando?.id);
   if (repetido) throw new Error(`Já existe um jogo contra ${repetido.a} nesse dia. Edite o que já está cadastrado.`);
-  if (j.gp !== null && somaGols(j.g) > j.gp) throw new Error(`Há mais autores de gol (${somaGols(j.g)}) do que gols do São Paulo (${j.gp}).`);
+  if (j.gp !== null && somaGols(j.g) > j.gp) throw new Error(`Há mais autores de gol (${somaGols(j.g)}) do que gols ${Times.doTime} (${j.gp}).`);
   if (j.gc !== null && somaGols(j.s) > j.gc) throw new Error(`Há mais autores de gol (${somaGols(j.s)}) do que gols do adversário (${j.gc}).`);
   // Identificador: o jogo editado mantém o seu; o novo ganha data + próximo número do dia
   if (editando) j.id = editando.id;
@@ -254,28 +254,19 @@ $('lista').addEventListener('click', e => {
   if (j) abrirForm(structuredClone(j));
 });
 
-// ---------- Entrar / sair ----------
-$('entrar').addEventListener('click', () => { $('e-erro').textContent = ''; $('dlg-entrar').showModal(); $('e-email').focus(); });
-$('e-cancelar').addEventListener('click', () => $('dlg-entrar').close());
-$('form-entrar').addEventListener('submit', async e => {
-  e.preventDefault();
-  const email = $('e-email').value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email)) { $('e-erro').textContent = 'Digite um e-mail válido.'; return; }
-  try {
-    await Banco.entrar(email);
-    $('dlg-entrar').close();
-    aviso(`📧 Enviamos um link para <b>${esc(email)}</b>. Abra o e-mail neste aparelho e clique no link.`);
-  } catch (err) { $('e-erro').textContent = 'Não consegui enviar: ' + err.message; }
-});
-$('sair').addEventListener('click', () => Banco.sair());
+// ---------- Conta (e-mail, senha e PIN: js/acesso.js) ----------
+$('sair').addEventListener('click', () => Acesso.menu());
+$('sair-topo').hidden = !window.NUVEM?.url;
+$('sair-topo').addEventListener('click', () => Acesso.menu());
 
 // ---------- Exportar ----------
+const arquivoTime = () => Times.ehPrimeiro ? 'spfc' : Banco.time;
 $('exportar').addEventListener('click', async () => {
   try {
     aviso('Preparando a planilha…');
     await sheetJS();
     const hoje = new Date(), dia = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
-    XLSX.writeFile(Planilha.pastaExcel(XLSX, Banco.lista), `jogos-spfc-${dia}.xlsx`);
+    XLSX.writeFile(Planilha.pastaExcel(XLSX, Banco.lista), `jogos-${arquivoTime()}-${dia}.xlsx`);
     aviso(`✔ Planilha com ${Banco.lista.length.toLocaleString('pt-BR')} jogos baixada.`);
   } catch (err) { aviso('Erro ao exportar: ' + esc(err.message)); }
 });
@@ -283,9 +274,9 @@ $('exportar').addEventListener('click', async () => {
 // ---------- JSON: cópia de segurança completa ----------
 const hojeISO = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`; };
 $('exportar-json').addEventListener('click', () => {
-  const dados = {site: 'jogos-spfc', versao: VERSAO.numero, exportadoEm: new Date().toISOString(), total: Banco.lista.length, jogos: Banco.lista};
+  const dados = {site: 'jogos-spfc', time: Times.nome, versao: VERSAO.numero, exportadoEm: new Date().toISOString(), total: Banco.lista.length, jogos: Banco.lista};
   const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 1)], {type: 'application/json'}));
-  const a = Object.assign(document.createElement('a'), {href: url, download: `jogos-spfc-${hojeISO()}.json`});
+  const a = Object.assign(document.createElement('a'), {href: url, download: `jogos-${arquivoTime()}-${hojeISO()}.json`});
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   aviso(`✔ JSON com ${Banco.lista.length.toLocaleString('pt-BR')} jogos baixado.`);
@@ -308,6 +299,7 @@ function opcionais(j){
 function lerJSON(texto){
   const dados = JSON.parse(texto);
   const lista = Array.isArray(dados) ? dados : dados?.jogos;
+  if (dados?.time && Times.slug(dados.time) !== Banco.time) throw new Error(`este arquivo tem os jogos de outro time (${dados.time}). Abra esse time antes de importar`);
   if (!Array.isArray(lista)) throw new Error('o JSON não tem uma lista de jogos');
   const txt = v => v == null ? '' : String(v).trim();
   const num = v => v === null || v === undefined || v === '' ? null : Math.max(0, Math.round(+v));
@@ -343,7 +335,7 @@ $('arq').addEventListener('change', async e => {
     // JSON: mantém os identificadores (restaura exatamente os mesmos jogos)
     for (const f of jsons) importados.push(...lerJSON(await f.text()));
     darIds(importados);
-    if (!importados.length) throw new Error('não achei jogos (na planilha falta a linha de títulos com "Data", "São Paulo" e "Adversário"; no JSON, a lista de jogos)');
+    if (!importados.length) throw new Error('não achei jogos (na planilha falta a linha de títulos com "Data", "' + Times.curto + '" e "Adversário"; no JSON, a lista de jogos)');
     const anos = [importados[0].d.slice(0,4), importados.at(-1).d.slice(0,4)];
     const onde = Banco.modo === 'nuvem' ? 'para a nuvem' : 'para este navegador';
     const sobra = Banco.sobrando(importados).length;
@@ -383,7 +375,7 @@ const Editar = window.Editar = {
     let txt;
     if (Banco.modo === 'nuvem') {
       txt = `☁️ Dados na nuvem · ${n}. `
-        + (Banco.usuario ? `Conectado como <b>${esc(Banco.usuario)}</b>.` : 'Entre para inserir e editar jogos.');
+        + (Banco.usuario ? `Conectado como <b>${esc(Banco.usuario)}</b>.` : 'Entre para ver e editar os jogos.');
       if (Banco.erro) txt += ` <br>⚠️ ${esc(Banco.erro)}`;
     } else {
       txt = `💾 Sem nuvem configurada · ${n}. ` + (Banco.alteradoLocal
@@ -391,13 +383,12 @@ const Editar = window.Editar = {
         : 'As alterações ficam guardadas só neste navegador (configure a nuvem no js/config.js).');
     }
     $('estado-nuvem').innerHTML = txt;
-    $('entrar').hidden = Banco.modo !== 'nuvem' || !!Banco.usuario;
     $('sair').hidden = !Banco.usuario;
     $('importar').hidden = !Banco.podeEditar();
     $('original').hidden = Banco.modo !== 'local' || !Banco.alteradoLocal;
     $('arrumar').hidden = !Banco.podeEditar() || !Banco.lista.length;
     $('exportar-json').hidden = $('exportar').hidden = !Banco.lista.length;
-    const vazia = Banco.modo === 'nuvem' && Banco.dono && Banco.nuvemVazia && window.JOGOS?.length;
+    const vazia = Banco.modo === 'nuvem' && Banco.dono && Banco.nuvemVazia && Times.ehPrimeiro && window.JOGOS?.length;
     $('faixa').hidden = !vazia;
     if (vazia) $('faixa').innerHTML = `<span>☁️ A nuvem ainda está vazia. Envie os ${window.JOGOS.length.toLocaleString('pt-BR')} jogos do site para começar a editar por lá.</span><button class="bt forte" id="enviar-inicial">Enviar para a nuvem</button>`;
   }
@@ -405,6 +396,7 @@ const Editar = window.Editar = {
 Editar.atualizarRodape();
 
 // Versão do site no rodapé
+$('versao-topo').textContent = 'v' + VERSAO.numero;
 $('versao').textContent = `Versão ${VERSAO.numero} · ${VERSAO.data}`;
 $('novidades').innerHTML = VERSAO.novidades.map(([v, txt]) => `<li><b>${esc(v)}</b> — ${esc(txt)}</li>`).join('');
 }

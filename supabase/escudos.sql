@@ -12,8 +12,7 @@ create table if not exists public.escudos_spfc (
 alter table public.escudos_spfc enable row level security;
 
 drop policy if exists "todos veem" on public.escudos_spfc;
-create policy "todos veem" on public.escudos_spfc
-  for select using (true);
+revoke all on public.escudos_spfc from anon;
 
 drop policy if exists "so o dono altera" on public.escudos_spfc;
 create policy "so o dono altera" on public.escudos_spfc
@@ -21,5 +20,5 @@ create policy "so o dono altera" on public.escudos_spfc
   using      (lower(auth.jwt() ->> 'email') = lower('SEU-EMAIL@exemplo.com'))
   with check (lower(auth.jwt() ->> 'email') = lower('SEU-EMAIL@exemplo.com'));
 
-grant select on public.escudos_spfc to anon, authenticated;
+grant select on public.escudos_spfc to authenticated;
 grant insert, update, delete on public.escudos_spfc to authenticated;

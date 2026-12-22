@@ -1,6 +1,6 @@
-# ⚽ Jogos do São Paulo
+# ⚽ Todos os Jogos
 
-Todos os jogos do São Paulo Futebol Clube desde 1930, feito em HTML, CSS e JavaScript puro, sem frameworks.
+Todos os jogos do São Paulo Futebol Clube desde 1930 e de outros times que você criar (Santos, Cruzeiro…), feito em HTML, CSS e JavaScript puro, sem frameworks.
 Projeto de estudo.
 
 ## Como usar
@@ -13,6 +13,8 @@ Projeto de estudo.
 ```
 index.html          estrutura e aparência da página (inclui o formulário do jogo)
 js/versao.js        número da versão, data e novidades
+js/acesso.js        tela de abertura: e-mail e senha na primeira vez, depois PIN (o mesmo arquivo nos três apps)
+js/times.js         times: cores prontas, tema do site e a janela para trocar, criar e apagar
 js/config.js        endereço e chave pública da nuvem (Supabase), sem e-mail
 js/planilha.js      lê as planilhas (descobre as colunas pela linha de títulos), junta os jogos e exporta para Excel
 js/banco.js         onde os jogos ficam: nuvem (Supabase) ou só no navegador
@@ -58,13 +60,29 @@ Pode usar o **mesmo projeto da estante**: a tabela dos jogos é outra (`jogos_sp
    `https://rodrigobortolo.github.io/jogos-spfc/`. Não mexa no *Site URL* (é o da estante).
 4. Em `js/config.js`, preencha `url` e `chave` (os mesmos do `js/00-config.js` da estante). **Não coloque e-mail
    nesse arquivo**: ele é público.
-5. Suba os arquivos para o GitHub, abra o site, clique em **☁️ Entrar** (no fim da página) e abra o link
-   que chega no e-mail **no mesmo aparelho**.
+5. Suba os arquivos para o GitHub, abra o site e entre com e-mail e senha (a mesma da Minha Estante). Depois crie o PIN.
+   Quem já usava antes da versão 1.5: rode também `supabase/fechar.sql`, uma vez, para os jogos deixarem de ser públicos.
 6. Aparece a faixa **"A nuvem ainda está vazia"** → **Enviar para a nuvem**. Pronto: a partir daí os jogos vêm
    da nuvem, e o `dados/jogos.js` só é usado se a nuvem estiver fora do ar.
 
-Todo mundo vê os jogos; só a conta com o e-mail do `jogos.sql` consegue inserir, editar e apagar
-(quem garante isso são as regras do Supabase, não o site).
+Só a conta com o e-mail do `jogos.sql` vê, insere, edita e apaga os jogos
+(quem garante isso são as regras do Supabase, não o site). Os escudos da pasta e o `dados/revisao.js` continuam
+no repositório, que é público.
+
+## Times
+
+O botão **⚽** embaixo do título troca de time, cria outro e muda as cores. Cada time tem os próprios jogos,
+estatísticas, artilheiros e técnicos, e pinta o site com as suas cores (js/times.js, lista `PRONTOS`).
+
+- Tudo fica na mesma tabela `jogos_spfc`: os jogos do São Paulo têm o identificador `2026-01-25-1`, os dos outros
+  `santos~2026-01-25-1`, e a lista de times `@time~santos`. Não precisa mudar nada no Supabase para criar um time.
+- Planilha: a coluna do placar tem o nome do time aberto (“Santos” no lugar de “São Paulo”).
+- A aba Conferência só aparece no São Paulo.
+
+## Sair, PIN e senha
+
+**Sair**, no cabeçalho: sair da conta, só travar, trocar o PIN ou a senha. O PIN é pedido ao abrir e ao voltar depois de
+2 minutos; 5 erros pedem a senha.
 
 Sem a nuvem configurada, o site funciona igual, mas as alterações ficam só no navegador onde foram feitas.
 
